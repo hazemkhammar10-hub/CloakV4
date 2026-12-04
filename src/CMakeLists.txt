@@ -633,16 +633,17 @@ endif()
 
 if(BUILD_CLIENT)
 	# client target
-	if(ANDROID)
-		add_library(${PROJECT_NAME} SHARED)
-	else()
-		add_executable(${PROJECT_NAME})
-	endif()
+        if(ANDROID)
+                add_library(${PROJECT_NAME} SHARED)
+                set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "luanti")
+      	else()
+                add_executable(${PROJECT_NAME})
+       	endif()
 
 
 	if(CMAKE_GENERATOR STREQUAL "Xcode")
 		# File with used entitlements
-		set(XCODE_CODE_SIGN_ENTITLEMENTS "${CMAKE_SOURCE_DIR}/misc/macos/entitlements/release.entitlements" CACHE FILEPATH "Path to entitlements file to be used with Xcode signing")
+        	set(XCODE_CODE_SIGN_ENTITLEMENTS "${CMAKE_SOURCE_DIR}/misc/macos/entitlements/release.entitlements" CACHE FILEPATH "Path to entitlements file to be used with Xcode signing")
 
 		set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}/build")
 		set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/build")
