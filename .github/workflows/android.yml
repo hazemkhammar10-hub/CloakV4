@@ -48,19 +48,28 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Inspect APK native libraries
+      - name: Verify native library
         run: |
-          echo "Checking generated APK files..."
-          find android/app/build/outputs/apk -name "*.apk" -print
+          echo "=== Native libraries in build ==="
+          find android -type f -name "*.so" -print
 
-          echo "Checking libluanti.so..."
-          find android -name "libluanti.so" -print
+          echo "=== Libraries inside APK ==="
+          APK=$(find android/app/build/outputs/apk/debug -type f -name "*.apk" | head -n 1)
 
-          echo "Checking APK contents..."
-          for apk in android/app/build/outputs/apk/debug/*.apk; do
-            echo "APK: $apk"
-            unzip -l "$apk" | grep -E 'libluanti\.so|libSDL2\.so' || true
-          done
+          if [ -z "$APK" ]; then
+            echo "APK not found"
+            exit 1
+          fi
+
+          unzip -l "$APK" | grep '\.so'
+
+          echo "=== Checking libluanti.so ==="
+          if unzip -l "$APK" | grep -q 'lib/arm64-v8a/libluanti.so'; then
+            echo "SUCCESS: libluanti.so found for ARM64"
+          else
+            echo "ERROR: libluanti.so is missing for ARM64"
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
