@@ -55,3 +55,18 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+       
+      - name: Inspect APK native libraries
+        run: |
+          echo "Checking generated APK files..."
+          find android/app/build/outputs/apk -name "*.apk" -print
+
+          echo "Checking libluanti.so..."
+          find android -name "libluanti.so" -print
+
+          echo "Checking APK contents..."
+          for apk in android/app/build/outputs/apk/debug/*.apk; do
+            echo "APK: $apk"
+            unzip -l "$apk" | grep -E 'libluanti\.so|libSDL2\.so' || true
+          done
+
