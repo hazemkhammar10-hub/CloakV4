@@ -48,14 +48,6 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Luanti-Android-APK
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 7
-       
       - name: Inspect APK native libraries
         run: |
           echo "Checking generated APK files..."
@@ -70,3 +62,10 @@ jobs:
             unzip -l "$apk" | grep -E 'libluanti\.so|libSDL2\.so' || true
           done
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Luanti-Android-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
