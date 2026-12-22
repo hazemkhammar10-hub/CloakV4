@@ -1,4 +1,4 @@
-name: Build Luanti APK
+name: Build Luanti Android APK
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Luanti APK
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +48,9 @@ jobs:
       - name: Grant Gradle permission
         run: chmod +x android/gradlew
 
+      # Touch handling is implemented in the source tree.
+      # Do not apply cloak-touch.patch or cloak-perf.patch here:
+      # the former targets the wrong menu stack and the latter is absent.
       - name: Build Debug APKs
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
@@ -56,12 +59,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           APK_DIR="android/app/build/outputs/apk"
-          echo "=== Generated APK files ==="
-          find "$APK_DIR" -type f -name "*.apk" -print
-
           mapfile -t APKS < <(find "$APK_DIR" -type f -name "*.apk" -print)
+
           if [ "${#APKS[@]}" -eq 0 ]; then
             echo "::error::No APK files were generated"
             exit 1
