@@ -42,6 +42,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "client/color_theme.h"
 
 std::chrono::high_resolution_clock::time_point NewMenu::lastTime = std::chrono::high_resolution_clock::now();
+NewMenu *NewMenu::s_instance = nullptr;
 
 float NewMenu::getDeltaTime() {
     auto currentTime = std::chrono::high_resolution_clock::now();
@@ -60,12 +61,16 @@ NewMenu::NewMenu(gui::IGUIEnvironment* env,
     m_menumgr(menumgr), isDragging(false), draggedRectIndex(-1),
     m_client(client)
 {    
+    s_instance = this;
     infostream << "[NEWMENU] Successfully created" << std::endl;
     this->env = env;
 }
 
 NewMenu::~NewMenu()
 {
+    if (s_instance == this)
+        s_instance = nullptr;
+
     for (size_t i = 0; i < cheatSettingTextFields.size(); ++i) {
         for (size_t c = 0; c < cheatSettingTextFields[i].size(); ++c) {
             for (size_t s = 0; s < cheatSettingTextFields[i][c].size(); ++s) {
