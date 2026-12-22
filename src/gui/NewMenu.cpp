@@ -681,6 +681,37 @@ void NewMenu::moveMenu(size_t i, core::position2d<s32> new_position)
 
 bool NewMenu::OnEvent(const irr::SEvent& event) 
 {
+    // Android sends touchscreen input as touch events, while the menu's
+    // existing hit-testing is implemented with mouse coordinates.
+    // Translate touch events to equivalent left-mouse events so the same
+    // category, cheat, slider, and selection-box handlers work on phones.
+    if (event.EventType == irr::EET_TOUCH_INPUT_EVENT) {
+        irr::SEvent mouseEvent;
+        mouseEvent.EventType = irr::EET_MOUSE_INPUT_EVENT;
+        mouseEvent.MouseInput.X = event.TouchInput.X;
+        mouseEvent.MouseInput.Y = event.TouchInput.Y;
+        mouseEvent.MouseInput.Shift = false;
+        mouseEvent.MouseInput.Control = false;
+        mouseEvent.MouseInput.ButtonStates = 0;
+        mouseEvent.MouseInput.Wheel = 0.0f;
+
+        switch (event.TouchInput.Event) {
+        case irr::ETIE_PRESSED_DOWN:
+            mouseEvent.MouseInput.Event = irr::EMIE_LMOUSE_PRESSED_DOWN;
+            break;
+        case irr::ETIE_MOVED:
+            mouseEvent.MouseInput.Event = irr::EMIE_MOUSE_MOVED;
+            break;
+        case irr::ETIE_LEFT_UP:
+            mouseEvent.MouseInput.Event = irr::EMIE_LMOUSE_LEFT_UP;
+            break;
+        default:
+            return false;
+        }
+
+        return OnEvent(mouseEvent);
+    }
+
     s32 screenWidth = Environment->getVideoDriver()->getScreenSize().Width, screenHeight = Environment->getVideoDriver()->getScreenSize().Height;
     if (!m_is_open) {
         return false;
