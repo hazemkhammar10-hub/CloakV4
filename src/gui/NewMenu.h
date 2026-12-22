@@ -65,11 +65,13 @@ public:
     virtual bool OnEvent(const irr::SEvent& event) override;
     virtual void draw() override;
     bool isOpen() { return m_is_open; }
+    static NewMenu *getInstance() { return s_instance; }
     
     ~NewMenu();
 
     bool m_initialized = false;
 private:
+    static NewMenu *s_instance;
     double roundToNearestStep(double number, double m_min, double m_max, double m_steps);
     void calculateSliderSplit(const core::rect<s32>& sliderRect, double value, double minValue, double maxValue, core::rect<s32>& filledRect, core::rect<s32>& remainingRect);
     double calculateSliderValueFromPosition(const core::rect<s32>& sliderBarRect, const core::position2d<s32>& pointerPosition, double m_min, double m_max, double m_steps);
