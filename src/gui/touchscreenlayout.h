@@ -55,6 +55,7 @@ enum touch_gui_button_id : u8
 	range_id,
 	minimap_id,
 	toggle_chat_id,
+	cheat_menu_id,
 
 	// the joystick
 	joystick_off_id,
