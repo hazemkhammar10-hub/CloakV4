@@ -11,6 +11,7 @@
 #include "hud.h"
 #include "log_internal.h"
 #include "client/renderingengine.h"
+#include "gui/NewMenu.h"
 
 void MyEventReceiver::reloadKeybindings()
 {
@@ -162,6 +163,15 @@ bool MyEventReceiver::OnEvent(const SEvent &event)
 			fullscreen_is_down = event.KeyInput.PressedDown;
 			return true;
 		}
+	}
+
+	// Route Android touch input directly to the in-game cheat menu before
+	// TouchControls consumes it. NewMenu is a manually drawn GUI element and
+	// is not part of the active IMenuManager stack.
+	if (event.EventType == EET_TOUCH_INPUT_EVENT) {
+		NewMenu *cheat_menu = NewMenu::getInstance();
+		if (cheat_menu && cheat_menu->isOpen())
+			return cheat_menu->OnEvent(event);
 	}
 
 	if (event.EventType == EET_MOUSE_INPUT_EVENT && !event.MouseInput.Simulated)
