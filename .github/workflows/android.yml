@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+      - cloakv4-fixes
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -44,37 +48,43 @@ jobs:
       - name: Grant Gradle permission
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Build Debug APKs
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Verify native library
+      - name: Verify ARM64 native library
+        shell: bash
         run: |
-          echo "=== Native libraries in build ==="
-          find android -type f -name "*.so" -print
+          set -euo pipefail
 
-          echo "=== Libraries inside APK ==="
-          APK=$(find android/app/build/outputs/apk/debug -type f -name "*.apk" | head -n 1)
+          APK_DIR="android/app/build/outputs/apk"
+          echo "=== Generated APK files ==="
+          find "$APK_DIR" -type f -name "*.apk" -print
 
-          if [ -z "$APK" ]; then
-            echo "APK not found"
+          mapfile -t APKS < <(find "$APK_DIR" -type f -name "*.apk" -print)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No APK files were generated"
             exit 1
           fi
 
-          unzip -l "$APK" | grep '\.so'
+          ARM64_FOUND=false
+          for APK in "${APKS[@]}"; do
+            echo "Checking $APK"
+            if unzip -Z1 "$APK" | grep -Fxq "lib/arm64-v8a/libluanti.so"; then
+              echo "SUCCESS: ARM64 libluanti.so found in $APK"
+              ARM64_FOUND=true
+            fi
+          done
 
-          echo "=== Checking libluanti.so ==="
-          if unzip -l "$APK" | grep -q 'lib/arm64-v8a/libluanti.so'; then
-            echo "SUCCESS: libluanti.so found for ARM64"
-          else
-            echo "ERROR: libluanti.so is missing for ARM64"
+          if [ "$ARM64_FOUND" != true ]; then
+            echo "::error::No generated APK contains lib/arm64-v8a/libluanti.so"
             exit 1
           fi
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Luanti-Android-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: Luanti-Android-APKs
+          path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 7
