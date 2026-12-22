@@ -188,6 +188,9 @@ static std::string id_to_setting(touch_gui_button_id id)
 		case toggle_chat_id:
 			key = "toggle_chat";
 			break;
+		case cheat_menu_id:
+			key = "toggle_cheat_menu";
+			break;
 		case chat_id:
 			key = "chat";
 			break;
