@@ -45,6 +45,7 @@ const char *button_names[] = {
 	"range",
 	"minimap",
 	"toggle_chat",
+	"cheat_menu",
 
 	"joystick_off",
 	"joystick_bg",
@@ -75,6 +76,7 @@ const char *button_titles[] = {
 	N_("Range select"),
 	N_("Toggle minimap"),
 	N_("Toggle chat log"),
+	N_("Cheat Menu"),
 
 	N_("Joystick"),
 	N_("Joystick"),
@@ -105,6 +107,7 @@ const char *button_image_names[] = {
 	"minimap_btn.png",
 	// toggle button: switches between "chat_hide_btn.png" and "chat_show_btn.png"
 	"chat_hide_btn.png",
+	"settings_btn.png",
 
 	"joystick_off.png",
 	"joystick_bg.png",
@@ -196,6 +199,10 @@ const ButtonLayout::ButtonMap ButtonLayout::default_data {
 	{overflow_id, {
 		v2f(1.0f, 1.0f),
 		v2f(-0.75f, -5.0f),
+	}},
+	{cheat_menu_id, {
+		v2f(1.0f, 1.0f),
+		v2f(-0.75f, -6.5f),
 	}},
 };
 
