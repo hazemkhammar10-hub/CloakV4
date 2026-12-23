@@ -474,15 +474,22 @@ function core.handle_node_drops(pos, drops, digger)
 		end
 	end
 
+	-- 2x Drops is intentionally restricted to the local singleplayer server.
+	local double_drops = core.is_singleplayer()
+		and core.settings:get_bool("double_drops", false)
+
 	for _, dropped_item in pairs(drops) do
-		local left = give_item(dropped_item)
-		if not left:is_empty() then
-			local p = vector.offset(pos,
-				math.random()/2-0.25,
-				math.random()/2-0.25,
-				math.random()/2-0.25
-			)
-			core.add_item(p, left)
+		local copies = double_drops and 2 or 1
+		for _ = 1, copies do
+			local left = give_item(dropped_item)
+			if not left:is_empty() then
+				local p = vector.offset(pos,
+					math.random()/2-0.25,
+					math.random()/2-0.25,
+					math.random()/2-0.25
+				)
+				core.add_item(p, left)
+			end
 		end
 	end
 end
