@@ -70,6 +70,7 @@ core.cheats = {
 		["FastDig"] = "fastdig",
 		["InstantBreak"] = "instant_break",
 		["AutoTool"] = "autotool",
+		["2x Drops"] = "double_drops",
     },
 	["Misc"] = {
 		["AutoStaff"] = "autostaff",
@@ -172,6 +173,7 @@ core.register_cheat_description("InstantBreak","Interact", "instant_break", "Ins
 core.register_cheat_description("FastHit", "Interact", "spamclick", "Hit faster while holding")
 core.register_cheat_description("AutoHit","Interact", "autohit", "Auto hit when looking at entity")
 core.register_cheat_description("AutoTool", "Interact", "autotool", "Selects the best tool for an action")
+core.register_cheat_description("2x Drops", "Interact", "double_drops", "Doubles node drops in singleplayer")
 --Inventory
 core.register_cheat_description("Enderchest", "Misc", minetest.open_enderchest, "Preview enderchest content in mcl/mcla")
 core.register_cheat_description("Hand", "Misc", minetest.open_handslot, "Open hand formspec in mcl/mcla")
